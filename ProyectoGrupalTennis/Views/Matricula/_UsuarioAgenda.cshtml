@@ -134,6 +134,32 @@
 
             </select>
 
+            
+            <!-- FILTRO POR ESTADO -->
+            <select name="estado"
+                    class="form-select"
+                    style="width:220px;height:46px;">
+
+                <option value="">Todos los estados</option>
+
+                @foreach (var estado in new[]
+                {
+        "Programada",
+        "Asignada",
+        "Finalizada",
+        "Pago pendiente",
+        "Pago en revisión",
+        "Activa"
+    })
+                {
+                    <option value="@estado"
+                            selected="@(Context.Request.Query["estado"].ToString() == estado)">
+                        @estado
+                    </option>
+                }
+            </select>
+
+
             <button type="submit"
                     class="perfil-btn"
                     style="height:46px;padding:0 22px;">
@@ -260,6 +286,13 @@ else
 
                                     @clase.DiaSemana
 
+                                    
+                                        @if (!string.IsNullOrWhiteSpace(clase.FechaClase))
+                                        {
+                                            <span> - @clase.FechaClase</span>
+                                        }
+
+
                                     @if (!string.IsNullOrWhiteSpace(clase.HoraInicio))
                                     {
                                         <text>
@@ -336,14 +369,9 @@ else
 
                             <span class="perfil-badge-success">
 
-                                @if (esReserva)
-                                {
+                                
                                     @clase.Estado
-                                }
-                                else
-                                {
-                                    @clase.EstadoMatricula
-                                }
+
 
                             </span>
 
@@ -367,7 +395,9 @@ else
     flex-wrap:wrap;
     justify-content:flex-end;">
 
-    @if (esReserva)
+    
+     @if (esReserva && clase.Estado == "Asignada" && clase.IdReserva.HasValue)
+
     {
         @if (!clase.TieneReprogramacionPendiente)
         {
@@ -394,7 +424,7 @@ else
             Cancelar clase
         </a>
     }
-    else
+    else if (!esReserva)
     {
         <a asp-controller="Usuario"
            asp-action="Reprogramar"

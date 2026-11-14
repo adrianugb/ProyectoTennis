@@ -38,18 +38,44 @@
 
             </div>
 
-            <div class="mb-3">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
+                    <i class="fa fa-check-circle me-2"></i>
+                    @TempData["Success"]
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            }
+
+            
+            <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
 
                 <a asp-controller="Progreso"
                    asp-action="AdminIndex"
                    class="btn-volver-progreso">
-
                     <i class="fa fa-arrow-left"></i>
                     Volver
-
                 </a>
 
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a asp-controller="Progreso"
+                       asp-action="AdminEditarProgreso"
+                       asp-route-id="@Model.IdProgreso"
+                       class="btn-volver-progreso">
+                        <i class="fa fa-pencil me-1"></i>
+                        Editar evaluación
+                    </a>
+                }
+
             </div>
+
 
             <div class="card shadow-sm mb-4">
 

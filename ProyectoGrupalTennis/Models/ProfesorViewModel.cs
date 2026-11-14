@@ -32,6 +32,7 @@
         public string Texto => $"{DiaSemana} {HoraInicio} - {HoraFin}";
     }
 
+
     public class CursoProfesorItemViewModel
     {
         public int IdCurso { get; set; }
@@ -40,8 +41,13 @@
         public string Nivel { get; set; } = string.Empty;
         public int CuposDisponibles { get; set; }
         public bool Activo { get; set; }
+
+        // Indica si el curso tiene alumnos matriculados
+        public bool TieneAlumnosMatriculados { get; set; }
+
         public List<HorarioProfesorItemViewModel> Horarios { get; set; } = new();
     }
+
 
     public class ProfesorMisCursosViewModel
     {
@@ -50,6 +56,7 @@
         public string? FiltroNivel { get; set; }
         public string? MensajeExito { get; set; }
         public string? MensajeError { get; set; }
+
     }
 
     // ── Historia 6: Profesor visualiza alumnos ──

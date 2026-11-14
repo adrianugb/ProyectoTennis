@@ -71,6 +71,16 @@ namespace ProyectoGrupalTennis.Controllers
 
             var cursos = await query.OrderBy(c => c.Nombre).ToListAsync();
 
+            var idsCursos = cursos.Select(c => c.IdCurso).ToList();
+
+            var cursosConMatriculas = await _context.Matriculas
+                .Where(m =>
+                    idsCursos.Contains(m.IdCurso) &&
+                    m.Estado == "Activa")
+                .Select(m => m.IdCurso)
+                .Distinct()
+                .ToListAsync();
+
             viewModel.Cursos = cursos.Select(c => new CursoProfesorItemViewModel
             {
                 IdCurso = c.IdCurso,
@@ -79,6 +89,7 @@ namespace ProyectoGrupalTennis.Controllers
                 Nivel = c.Nivel,
                 CuposDisponibles = c.CuposDisponibles,
                 Activo = c.Activo,
+                TieneAlumnosMatriculados = cursosConMatriculas.Contains(c.IdCurso),
                 Horarios = c.Horarios != null
                     ? c.Horarios.Select(h => new HorarioProfesorItemViewModel
                     {
@@ -102,6 +113,30 @@ namespace ProyectoGrupalTennis.Controllers
                 .FirstOrDefaultAsync(h => h.IdHorario == idHorario);
 
             if (horario == null) return NotFound();
+
+
+            var profesor = await ObtenerProfesorActual();
+
+            if (profesor == null ||
+                horario.Curso?.IdProfesor != profesor.Id)
+            {
+                return Forbid();
+            }
+
+            // Comprobar si hay alumnos matriculados
+            bool tieneMatriculados = await _context.Matriculas
+                .AnyAsync(m =>
+                    m.IdCurso == horario.IdCurso &&
+                    m.Estado == "Activa");
+
+            if (tieneMatriculados)
+            {
+                TempData["MensajeError"] =
+                    "No puedes reprogramar esta clase porque ya tiene alumnos matriculados.";
+
+                return RedirectToAction(nameof(MisCursos));
+            }
+
 
             var vm = new ReprogramarClaseViewModel
             {
@@ -127,6 +162,34 @@ namespace ProyectoGrupalTennis.Controllers
                 TempData["MensajeError"] = "No se encontró el horario.";
                 return RedirectToAction(nameof(MisCursos));
             }
+
+
+            var profesorActual = await ObtenerProfesorActual();
+
+            bool perteneceAlProfesor = profesorActual != null &&
+                await _context.Cursos.AnyAsync(c =>
+                    c.IdCurso == horario.IdCurso &&
+                    c.IdProfesor == profesorActual.Id);
+
+            if (!perteneceAlProfesor)
+            {
+                return Forbid();
+            }
+
+            bool tieneAlumnosMatriculados = await _context.Matriculas
+                .AnyAsync(m =>
+                    m.IdCurso == horario.IdCurso &&
+                    m.Estado == "Activa");
+
+            if (tieneAlumnosMatriculados)
+            {
+                TempData["MensajeError"] =
+                    "No puedes reprogramar esta clase porque ya tiene alumnos matriculados.";
+
+                return RedirectToAction(nameof(MisCursos));
+            }
+
+
 
             var horaInicioSpan = TimeSpan.Parse(vm.HoraInicio);
             var horaFinSpan = TimeSpan.Parse(vm.HoraFin);

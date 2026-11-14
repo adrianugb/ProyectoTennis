@@ -669,6 +669,81 @@ namespace ProyectoGrupalTennis.Controllers
             return RedirectToAction(nameof(ProfesorHistorial));
         }
 
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
+        public async Task<IActionResult> AdminEditarProgreso(int id)
+        {
+            var progreso = await _context.ProgresosAlumno
+                .Include(p => p.Alumno)
+                .Include(p => p.Profesor)
+                .Include(p => p.Curso)
+                .FirstOrDefaultAsync(p => p.IdProgreso == id);
+
+            if (progreso == null)
+            {
+                return NotFound();
+            }
+
+            return View("AdminEditarProgreso", progreso);
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdminEditarProgreso(
+            int id,
+            int NivelSaque,
+            int NivelReves,
+            int NivelDerecha,
+            int NivelVolea,
+            int NivelMovimiento,
+            int NivelTactica,
+            string? AreasMejora,
+            string? Observaciones)
+        {
+            var progreso = await _context.ProgresosAlumno
+                .FirstOrDefaultAsync(p => p.IdProgreso == id);
+
+            if (progreso == null)
+            {
+                return NotFound();
+            }
+
+            var calificaciones = new[]
+            {
+        NivelSaque, NivelReves, NivelDerecha,
+        NivelVolea, NivelMovimiento, NivelTactica
+    };
+
+            if (calificaciones.Any(n => n < 1 || n > 10))
+            {
+                TempData["Error"] = "Las calificaciones deben estar entre 1 y 10.";
+                return RedirectToAction(nameof(AdminEditarProgreso), new { id });
+            }
+
+            progreso.NivelSaque = NivelSaque;
+            progreso.NivelReves = NivelReves;
+            progreso.NivelDerecha = NivelDerecha;
+            progreso.NivelVolea = NivelVolea;
+            progreso.NivelMovimiento = NivelMovimiento;
+            progreso.NivelTactica = NivelTactica;
+
+            progreso.AreasMejora = AreasMejora;
+            progreso.Observaciones = Observaciones;
+
+            progreso.NivelGeneral = CalcularNivelGeneral(progreso);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "La evaluación fue actualizada correctamente.";
+
+            return RedirectToAction(nameof(VerDetalle), new { id });
+        }
+
+
+
         [Authorize(Roles = "Administrador")]
         [HttpGet]
         public async Task<IActionResult> VerDetalle(int id)

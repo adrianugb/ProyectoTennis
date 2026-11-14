@@ -1,0 +1,165 @@
+﻿@model AcademiaTennisDAL.Entities.ProgresoAlumno
+
+@{
+    ViewData["Title"] = "Editar Evaluación";
+}
+
+<link rel="stylesheet" href="~/css/perfiles.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/progreso.css" asp-append-version="true" />
+
+<section class="perfil-page compact progreso-page">
+    <div class="container">
+        <div class="perfil-container">
+
+            <div class="perfil-header">
+                <div>
+                    <h1 class="perfil-title">Editar Evaluación</h1>
+                    <p class="perfil-subtitle">
+                        Modifica las calificaciones y observaciones del alumno.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <a asp-controller="Progreso"
+                   asp-action="VerDetalle"
+                   asp-route-id="@Model.IdProgreso"
+                   class="btn-volver">
+                    <i class="fa fa-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <div class="perfil-table-block p-4">
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <strong>Alumno</strong>
+                        <p>@Model.Alumno?.Nombre @Model.Alumno?.Apellido</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <strong>Profesor</strong>
+                        <p>@Model.Profesor?.Nombre @Model.Profesor?.Apellido</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <strong>Curso</strong>
+                        <p>@Model.Curso?.Nombre</p>
+                    </div>
+                </div>
+
+                <form asp-controller="Progreso"
+                      asp-action="AdminEditarProgreso"
+                      asp-route-id="@Model.IdProgreso"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <h4 class="mb-3">Calificaciones técnicas</h4>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Saque</label>
+                            <input type="number" name="NivelSaque"
+                                   value="@Model.NivelSaque"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Revés</label>
+                            <input type="number" name="NivelReves"
+                                   value="@Model.NivelReves"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Derecha</label>
+                            <input type="number" name="NivelDerecha"
+                                   value="@Model.NivelDerecha"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Volea</label>
+                            <input type="number" name="NivelVolea"
+                                   value="@Model.NivelVolea"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Movimiento</label>
+                            <input type="number" name="NivelMovimiento"
+                                   value="@Model.NivelMovimiento"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Táctica</label>
+                            <input type="number" name="NivelTactica"
+                                   value="@Model.NivelTactica"
+                                   min="1" max="10"
+                                   class="form-control" required />
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nivel general</label>
+                        <input type="text"
+                               value="@Model.NivelGeneral"
+                               class="form-control"
+                               readonly />
+                        <small class="text-muted">
+                            Se recalcula automáticamente al guardar.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Áreas de mejora</label>
+                        <textarea name="AreasMejora"
+                                  class="form-control"
+                                  rows="3">@Model.AreasMejora</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Observaciones</label>
+                        <textarea name="Observaciones"
+                                  class="form-control"
+                                  rows="3">@Model.Observaciones</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="perfil-btn">
+                            <i class="fa fa-save me-1"></i>
+                            Guardar cambios
+                        </button>
+
+                        <a asp-controller="Progreso"
+                           asp-action="VerDetalle"
+                           asp-route-id="@Model.IdProgreso"
+                           class="perfil-btn-outline">
+                            Cancelar
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</section>

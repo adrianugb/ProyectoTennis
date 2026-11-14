@@ -496,9 +496,12 @@ namespace ProyectoGrupalTennis.Controllers
         }
 
         // GET: /Usuario/AgendaPersonal
+
         public async Task<IActionResult> AgendaPersonal(
             string? dia,
-            string? tipo)
+            string? tipo,
+            string? estado)
+
         {
             var userId = User.FindFirst(
                 System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -514,14 +517,53 @@ namespace ProyectoGrupalTennis.Controllers
                     m.Estado == "Activa")
                 .ToListAsync();
 
+            // Actualizar clases que ya finalizaron
+
+            // Actualizar clases que ya finalizaron
+            var zonaCostaRica = TimeZoneInfo.FindSystemTimeZoneById(
+                "America/Costa_Rica");
+
+            var ahora = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                zonaCostaRica);
+
+            // Obtener reservas asignadas del alumno
+            var reservasAsignadas = await _context.Reservas
+                .Where(r =>
+                    r.IdAlumno == userId &&
+                    r.Estado == "Asignada" &&
+                    r.FechaReserva < ahora.Date.AddDays(1))
+                .ToListAsync();
+
+            bool huboCambios = false;
+
+            foreach (var reserva in reservasAsignadas)
+            {
+                var fechaFinalizacion = reserva.FechaReserva.Date
+                    .Add(reserva.HoraFin);
+
+                if (fechaFinalizacion <= ahora)
+                {
+                    reserva.Estado = "Finalizada";
+                    huboCambios = true;
+                }
+            }
+
+            if (huboCambios)
+            {
+                await _context.SaveChangesAsync();
+            }
+
+
             // 2. Reservas concretas asignadas al alumno
             var reservas = await _context.Reservas
              .Include(r => r.Profesor)
              .Include(r => r.Cancha)
              .Include(r => r.Pagos)
              .Where(r =>
-                 r.IdAlumno == userId &&
-                 r.Estado == "Asignada")
+    r.IdAlumno == userId &&
+    (r.Estado == "Asignada" ||
+     r.Estado == "Finalizada"))
              .OrderBy(r => r.FechaReserva)
              .ThenBy(r => r.HoraInicio)
              .ToListAsync();
@@ -582,6 +624,13 @@ namespace ProyectoGrupalTennis.Controllers
                 {
                     foreach (var h in m.Curso.Horarios)
                     {
+
+                        var fechaFinClase = h.Fecha.Date.Add(h.HoraFin);
+
+                        var estadoClase = fechaFinClase <= ahora
+                            ? "Finalizada"
+                            : "Programada";
+
                         clases.Add(
                             new AgendaPersonalItemViewModel
                             {
@@ -595,8 +644,10 @@ namespace ProyectoGrupalTennis.Controllers
 
                                 DiaSemana = h.DiaSemana,
 
-                                FechaClase = string.Empty,
-                                FechaClaseReal = null,
+
+                                FechaClase = h.Fecha.ToString("dd/MM/yyyy"),
+                                FechaClaseReal = h.Fecha,
+
 
                                 HoraInicio =
                                     h.HoraInicio.ToString(@"hh\:mm"),
@@ -612,8 +663,10 @@ namespace ProyectoGrupalTennis.Controllers
 
                                 Cancha = "No asignada",
 
+
                                 EstadoMatricula = m.Estado,
-                                Estado = m.Estado
+                                Estado = estadoClase
+
                             });
                     }
                 }
@@ -852,6 +905,18 @@ namespace ProyectoGrupalTennis.Controllers
                     .ToList();
             }
 
+
+            if (!string.IsNullOrWhiteSpace(estado))
+            {
+                clases = clases
+                    .Where(x => string.Equals(
+                        x.Estado,
+                        estado,
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+
             var diasDisponibles = clases
                 .Select(x => x.DiaSemana)
                 .Where(d => !string.IsNullOrWhiteSpace(d))
@@ -954,10 +1019,17 @@ namespace ProyectoGrupalTennis.Controllers
                     NombreProfesor = c.Profesor != null
                         ? $"{c.Profesor.Nombre} {c.Profesor.Apellidos}"
                         : "Sin asignar",
+
                     Horarios = c.Horarios != null
-                        ? c.Horarios.Select(h =>
-                            $"{h.DiaSemana} {h.HoraInicio:hh\\:mm} - {h.HoraFin:hh\\:mm}").ToList()
-                        : new List<string>()
+    ? c.Horarios
+        .OrderBy(h => h.Fecha)
+        .ThenBy(h => h.HoraInicio)
+        .Select(h =>
+            $"{h.DiaSemana} - {h.Fecha:dd/MM/yyyy} | " +
+            $"{h.HoraInicio:hh\\:mm} - {h.HoraFin:hh\\:mm}")
+        .ToList()
+    : new List<string>()
+
                 }).ToList()
             };
 

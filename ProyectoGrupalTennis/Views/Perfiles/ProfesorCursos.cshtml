@@ -114,13 +114,26 @@
                                                             <i class="fa fa-clock-o" style="color:#a5c422;"></i>
                                                             @h.HoraInicio - @h.HoraFin
                                                         </small>
-                                                        <a asp-controller="PerfilProfesor"
-                                                           asp-action="ReprogramarClase"
-                                                           asp-route-idHorario="@h.IdHorario"
-                                                           class="perfil-action-link"
-                                                           style="font-size:11px;">
-                                                            <i class="fa fa-pencil"></i> Reprogramar
-                                                        </a>
+                                                        @if (!curso.TieneAlumnosMatriculados)
+                                                        {
+                                                            <a asp-controller="PerfilProfesor"
+                                                               asp-action="ReprogramarClase"
+                                                               asp-route-idHorario="@h.IdHorario"
+                                                               class="perfil-action-link"
+                                                               style="font-size:11px;">
+                                                                <i class="fa fa-pencil"></i> Reprogramar
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <small class="text-muted"
+                                                                   title="No se puede reprogramar porque ya hay alumnos matriculados."
+                                                                   style="font-size:11px;">
+                                                                <i class="fa fa-lock"></i>
+                                                                Reprogramación bloqueada
+                                                            </small>
+                                                        }
+
                                                         <form asp-controller="PerfilProfesor"
                                                               asp-action="CancelarClase"
                                                               method="post" style="display:inline;"
