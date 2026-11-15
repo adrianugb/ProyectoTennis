@@ -424,8 +424,10 @@ else
             Cancelar clase
         </a>
     }
-    else if (!esReserva)
-    {
+                                    else if (!esReserva &&
+                                         clase.Estado != "Finalizada" &&
+                                         clase.Estado != "Cancelada")
+                                    {
         <a asp-controller="Usuario"
            asp-action="Reprogramar"
            asp-route-idMatricula="@clase.IdMatricula"

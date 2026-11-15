@@ -192,29 +192,22 @@ namespace ProyectoGrupalTennis.Controllers
                 return View("Registrar", modelo);
             }
 
-            var existeClaseFinalizadaHoy = horariosCurso.Any(h =>
+
+
+            var existeClaseFinalizada = horariosCurso.Any(h =>
             {
-                var diaHorario = ConvertirDiaSemana(h.DiaSemana);
+                DateTime fechaFinClase = h.Fecha.Date.Add(h.HoraFin);
 
-                if (diaHorario == null)
-                {
-                    return false;
-                }
-
-                bool esHoy =
-                    fechaActual.DayOfWeek == diaHorario.Value;
-
-                bool yaTermino =
-                    fechaActual.TimeOfDay >= h.HoraFin;
-
-                return esHoy && yaTermino;
+                return fechaActual >= fechaFinClase;
             });
 
-            if (!existeClaseFinalizadaHoy)
+
+
+            if (!existeClaseFinalizada)
             {
                 ModelState.AddModelError(
                     nameof(modelo.IdCurso),
-                    "La evaluación solo puede registrarse después de finalizar la clase de hoy.");
+                    "La evaluación solo puede registrarse después de que haya finalizado una clase del curso.");
 
                 await CargarListas(modelo);
                 return View("Registrar", modelo);
@@ -599,6 +592,7 @@ namespace ProyectoGrupalTennis.Controllers
             return "Principiante";
         }
 
+
         private async Task CargarListas(
             RegistrarProgresoViewModel modelo)
         {
@@ -614,20 +608,10 @@ namespace ProyectoGrupalTennis.Controllers
             modelo.Cursos = cursosConHorarios
                 .Where(c => c.Horarios.Any(h =>
                 {
-                    var diaHorario = ConvertirDiaSemana(h.DiaSemana);
+                    DateTime fechaFinClase =
+                        h.Fecha.Date.Add(h.HoraFin);
 
-                    if (diaHorario == null)
-                    {
-                        return false;
-                    }
-
-                    bool esHoy =
-                        fechaActual.DayOfWeek == diaHorario.Value;
-
-                    bool yaTermino =
-                        fechaActual.TimeOfDay >= h.HoraFin;
-
-                    return esHoy && yaTermino;
+                    return fechaActual >= fechaFinClase;
                 }))
                 .OrderBy(c => c.Nombre)
                 .Select(c => new SelectListItem
@@ -637,6 +621,7 @@ namespace ProyectoGrupalTennis.Controllers
                 })
                 .ToList();
         }
+
 
         [Authorize(Roles = "Profesor")]
         [HttpPost]
