@@ -1,176 +1,210 @@
-﻿<div class="dashboard-block">
+﻿@model ProyectoGrupalTennis.Models.DashboardAlumnoViewModel
+
+<div class="dashboard-block">
+
+    
+    <!-- FILTRO DE ALUMNOS -->
+    @if (User.IsInRole("Administrador"))
+    {
+        <div class="dashboard-card" style="margin-bottom: 25px;">
+            <div class="card-header-custom">
+                <h3>
+                    <i class="fa fa-filter"></i>
+                    Filtrar por alumno
+                </h3>
+            </div>
+
+            <div style="padding: 15px;">
+                <label for="filtroAlumno">
+                    Seleccionar alumno:
+                </label>
+
+                <select id="filtroAlumno"
+                        class="form-control"
+                        onchange="filtrarDashboardAlumno(this.value)">
+
+                    <option value="">Seleccione un alumno</option>
+
+                    @foreach (var alumno in Model.Alumnos)
+                    {
+                        <option value="@alumno.Value"
+                                selected="@(alumno.Value == Model.IdAlumnoSeleccionado)">
+                            @alumno.Text
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+    }
+
+
+    <!-- ENCABEZADO -->
     <div class="dashboard-header">
         <div>
             <h1 class="page-title">Dashboard del Alumno</h1>
             <p class="page-subtitle">
-                Resumen general del progreso, clases programadas, asistencia y actividad reciente del estudiante.
+                Estadísticas reales de cursos, clases y progreso técnico.
             </p>
         </div>
 
         <div class="dashboard-status-badge">
-            <i class="fa fa-user-graduate"></i> Panel personal
+            <i class="fa fa-user-graduate"></i>
+            Panel de alumnos
         </div>
     </div>
 
-    <!-- Resumen -->
-    <div class="dashboard-summary-strip">
-        <div class="summary-item">
-            <span class="summary-title">Estado actual</span>
-            <strong>Buen avance</strong>
-        </div>
+    @if (!string.IsNullOrEmpty(Model.IdAlumnoSeleccionado))
+    {
+        <!-- RESUMEN -->
+        <div class="dashboard-summary-strip">
+            <div class="summary-item">
+                <span class="summary-title">Alumno seleccionado</span>
+                <strong>@Model.NombreAlumno</strong>
+            </div>
 
-        <div class="summary-item">
-            <span class="summary-title">Meta principal</span>
-            <strong>Mejorar técnica y constancia</strong>
-        </div>
+            <div class="summary-item">
+                <span class="summary-title">Cursos matriculados</span>
+                <strong>@Model.CursosMatriculados</strong>
+            </div>
 
-        <div class="summary-item">
-            <span class="summary-title">Rendimiento mensual</span>
-            <strong>87% de asistencia</strong>
-        </div>
-    </div>
-
-    <!-- Estadísticas -->
-    <div class="row">
-        <div class="col-md-3">
-            <div class="dashboard-stat-card">
-                <div class="stat-top">
-                    <i class="fa fa-calendar"></i>
-                    <span class="stat-badge positive">Semana</span>
-                </div>
-                <h3>4</h3>
-                <p>Clases esta semana</p>
-                <small>Sesiones programadas actualmente</small>
+            <div class="summary-item">
+                <span class="summary-title">Evaluaciones técnicas</span>
+                <strong>@Model.TotalEvaluaciones</strong>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="dashboard-stat-card">
-                <div class="stat-top">
-                    <i class="fa fa-trophy"></i>
-                    <span class="stat-badge positive">+1</span>
-                </div>
-                <h3>2</h3>
-                <p>Torneos inscritos</p>
-                <small>Participación en actividades competitivas</small>
-            </div>
-        </div>
+        <!-- ESTADÍSTICAS -->
+        <div class="row" style="margin-bottom: 30px;">
 
-        <div class="col-md-3">
-            <div class="dashboard-stat-card">
-                <div class="stat-top">
-                    <i class="fa fa-signal"></i>
-                    <span class="stat-badge neutral">Actual</span>
-                </div>
-                <h3>Avanzado</h3>
-                <p>Nivel actual</p>
-                <small>Clasificación del progreso técnico</small>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="dashboard-stat-card">
-                <div class="stat-top">
-                    <i class="fa fa-line-chart"></i>
-                    <span class="stat-badge positive">Constante</span>
-                </div>
-                <h3>87%</h3>
-                <p>Asistencia mensual</p>
-                <small>Participación sostenida del estudiante</small>
-            </div>
-        </div>
-    </div>
-
-    <!-- Paneles -->
-    <div class="row" style="margin-top: 30px;">
-        <div class="col-md-8">
-            <div class="dashboard-card">
-                <div class="card-header-custom">
-                    <h3><i class="fa fa-calendar-check"></i> Agenda próxima</h3>
-                    <span class="mini-label">Actividades cercanas</span>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table custom-table">
-                        <thead>
-                            <tr>
-                                <th>Actividad</th>
-                                <th>Fecha</th>
-                                <th>Hora</th>
-                                <th>Profesor</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Clase de técnica avanzada</td>
-                                <td>Martes</td>
-                                <td>5:00 p.m.</td>
-                                <td>Profesor asignado</td>
-                                <td><span class="badge-soft badge-soft-info">Próxima</span></td>
-                            </tr>
-                            <tr>
-                                <td>Entrenamiento funcional</td>
-                                <td>Jueves</td>
-                                <td>4:00 p.m.</td>
-                                <td>Andrea Solano</td>
-                                <td><span class="badge-soft badge-soft-success">Confirmada</span></td>
-                            </tr>
-                            <tr>
-                                <td>Torneo interno</td>
-                                <td>Sábado</td>
-                                <td>9:00 a.m.</td>
-                                <td>Coordinación deportiva</td>
-                                <td><span class="badge-soft badge-soft-warning">Pendiente</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <div class="col-md-3">
+                <div class="dashboard-stat-card">
+                    <div class="stat-top">
+                        <i class="fa fa-book"></i>
+                    </div>
+                    <h3>@Model.CursosMatriculados</h3>
+                    <p>Cursos matriculados</p>
+                    <small>Total de cursos registrados</small>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="dashboard-card" style="margin-bottom: 20px;">
-                <div class="card-header-custom">
-                    <h3><i class="fa fa-bullseye"></i> Objetivos técnicos</h3>
+            <div class="col-md-3">
+                <div class="dashboard-stat-card">
+                    <div class="stat-top">
+                        <i class="fa fa-calendar"></i>
+                    </div>
+                    <h3>@Model.ClasesProgramadas</h3>
+                    <p>Clases próximas</p>
+                    <small>Horarios de matrículas activas pendientes</small>
                 </div>
+            </div>
 
-                <ul class="dashboard-alert-list">
-                    <li>
-                        <i class="fa fa-check-circle"></i>
-                        Mejorar precisión en ejercicios técnicos.
-                    </li>
-                    <li>
-                        <i class="fa fa-running"></i>
-                        Aumentar resistencia en sesiones largas.
-                    </li>
-                    <li>
+            <div class="col-md-3">
+                <div class="dashboard-stat-card">
+                    <div class="stat-top">
+                        <i class="fa fa-calendar-check"></i>
+                    </div>
+                    <h3>@Model.ClasesFinalizadas</h3>
+                    <p>Horarios finalizados</p>
+                    <small>Sesiones con fecha y hora ya transcurridas</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="dashboard-stat-card">
+                    <div class="stat-top">
                         <i class="fa fa-star"></i>
-                        Mantener asistencia superior al 85%.
-                    </li>
-                </ul>
+                    </div>
+                    <h3>
+                        @(Model.TotalEvaluaciones > 0
+                            ? Model.NivelTecnicoPromedio.ToString("0.0") + "/10"
+                            : "Sin evaluar")
+                    </h3>
+                    <p>Promedio técnico</p>
+                    <small>Basado en las evaluaciones registradas</small>
+                </div>
             </div>
 
-            <div class="dashboard-card">
-                <div class="card-header-custom">
-                    <h3><i class="fa fa-bolt"></i> Resumen rápido</h3>
-                </div>
+        </div>
 
-                <ul class="dashboard-alert-list">
-                    <li>
-                        <i class="fa fa-arrow-up"></i>
-                        El estudiante mantiene una evolución positiva este mes.
-                    </li>
-                    <li>
-                        <i class="fa fa-medal"></i>
-                        Tiene participación activa en torneos y actividades.
-                    </li>
-                    <li>
-                        <i class="fa fa-clock-o"></i>
-                        La próxima clase está programada para esta semana.
-                    </li>
-                </ul>
+        <!-- TABLA DE CURSOS -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <h3>
+                            <i class="fa fa-table"></i>
+                            Resumen de cursos
+                        </h3>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Curso</th>
+                                    <th>Profesor</th>
+                                    <th>Estado de matrícula</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.Cursos.Any())
+                                {
+                                    @foreach (var curso in Model.Cursos)
+                                    {
+                                        <tr>
+                                            <td>@curso.NombreCurso</td>
+                                            <td>@curso.NombreProfesor</td>
+                                            <td>
+                                                @if (curso.Estado == "Activa")
+                                                {
+                                                    <span class="badge-soft badge-soft-success">
+                                                        Activa
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge-soft badge-soft-warning">
+                                                        @curso.Estado
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center">
+                                            Este alumno no tiene cursos registrados.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+    }
+    else
+    {
+        <!-- SIN ALUMNO SELECCIONADO -->
+        <div class="dashboard-card"
+             style="padding: 35px; text-align: center;">
+
+            <i class="fa fa-user-graduate"
+               style="font-size: 40px; color: #a5c422;"></i>
+
+            <h3 style="margin-top: 15px;">
+                Selecciona un alumno
+            </h3>
+
+            <p>
+                Utiliza el filtro superior para consultar
+                las estadísticas del alumno seleccionado.
+            </p>
+        </div>
+    }
+
 </div>

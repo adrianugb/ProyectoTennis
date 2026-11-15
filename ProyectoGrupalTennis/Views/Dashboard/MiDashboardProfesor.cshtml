@@ -1,0 +1,19 @@
+﻿@model ProyectoGrupalTennis.Models.DashboardProfesorViewModel
+
+@{
+    ViewData["Title"] = "Mi Dashboard del Profesor";
+}
+
+<link rel="stylesheet"
+      href="~/css/Dashboard.css"
+      asp-append-version="true" />
+
+<div class="container py-4">
+
+    @await Html.PartialAsync(
+        "~/Views/Dashboard/_DashboardProfesorDashboard.cshtml",
+        Model
+    )
+
+</div>
+    

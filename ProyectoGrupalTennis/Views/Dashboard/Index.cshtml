@@ -25,13 +25,13 @@
                 Administrador
             </button>
 
-            <button class="dashboard-mini-btn" onclick="mostrarVista('dashboard-profesor')">
+            <button class="dashboard-mini-btn" onclick="cargarDashboardProfesor()">
                 Profesor
             </button>
 
-            <button class="dashboard-mini-btn" onclick="mostrarVista('dashboard-usuario-dashboard')">
-                Alumno
-            </button>
+            <button class="dashboard-mini-btn" onclick="cargarDashboardAlumno()">
+    Alumno
+</button>
         </div>
 
         <div class="vista active" id="dashboard-admin">
@@ -51,17 +51,25 @@
         </div>
 
         <div class="vista" id="dashboard-profesor-dashboard">
-            @await Html.PartialAsync("~/Views/Dashboard/_DashboardProfesorDashboard.cshtml")
+            <div class="dashboard-card" style="padding: 25px; text-align: center;">
+                <h3>Reporte de profesores</h3>
+                <p>Seleccione un profesor para consultar sus estadísticas.</p>
+            </div>
         </div>
 
         <div class="vista" id="dashboard-usuario-dashboard">
-            @await Html.PartialAsync("~/Views/Dashboard/_DashboardUsuarioDashboard.cshtml")
-        </div>
+    <div class="dashboard-card" style="padding: 25px; text-align: center;">
+        <h3>Reporte de alumnos</h3>
+        <p>Seleccione un alumno para consultar sus estadísticas.</p>
+    </div>
+</div>
 
     </div>
 </section>
 
+
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="~/js/Dashboard.js"></script>
+    <script src="@Url.Content("~/js/Dashboard.js")"
+            asp-append-version="true"></script>
 }

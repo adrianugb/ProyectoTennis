@@ -1,4 +1,5 @@
 using AcademiaTennisDAL.Context;
+using AcademiaTennisDAL.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +57,25 @@ namespace ProyectoGrupalTennis.Controllers
             var model = await ConstruirDashboardAdminAsync(fechaInicio, fechaFin);
             return PartialView("~/Views/Dashboard/_DashboardAdmin.cshtml", model);
         }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
+        public async Task<IActionResult> FiltrarDashboardProfesor(int idProfesor)
+        {
+            var profesorExiste = await _context.Profesores
+                .AnyAsync(p => p.Id == idProfesor);
+
+            if (!profesorExiste)
+                return NotFound();
+
+            var model = await ConstruirDashboardProfesorAsync(idProfesor);
+
+            return PartialView(
+                "~/Views/Dashboard/_DashboardProfesorDashboard.cshtml",
+                model);
+        }
+
 
         private async Task<DashboardAdminViewModel> ConstruirDashboardAdminAsync(DateTime? fechaInicio, DateTime? fechaFin)
         {
@@ -139,6 +159,304 @@ namespace ProyectoGrupalTennis.Controllers
 
             return model;
         }
+
+
+        private async Task<List<Profesor>> ObtenerProfesoresDashboardAsync()
+        {
+            return await _context.Profesores
+                .AsNoTracking()
+                .Where(p => p.Activo)
+                .OrderBy(p => p.Nombre)
+                .ThenBy(p => p.Apellidos)
+                .ToListAsync();
+        }
+
+
+        private async Task<List<ApplicationUser>> ObtenerAlumnosDashboardAsync()
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => _context.Matriculas
+                    .Any(m => m.IdAlumno == u.Id))
+                .OrderBy(u => u.Nombre)
+                .ThenBy(u => u.Apellido)
+                .ToListAsync();
+        }
+
+
+        private async Task<DashboardAlumnoViewModel> ConstruirDashboardAlumnoAsync(string idAlumno)
+        {
+            var alumno = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == idAlumno);
+
+            var model = new DashboardAlumnoViewModel
+            {
+                IdAlumnoSeleccionado = idAlumno,
+                NombreAlumno = alumno != null
+                    ? $"{alumno.Nombre} {alumno.Apellido}"
+                    : "Alumno no encontrado"
+            };
+
+            if (alumno == null)
+                return model;
+
+            var matriculas = await _context.Matriculas
+                .AsNoTracking()
+                .Include(m => m.Curso)
+                    .ThenInclude(c => c.Profesor)
+                .Where(m => m.IdAlumno == idAlumno)
+                .ToListAsync();
+
+            model.CursosMatriculados = matriculas
+                .Select(m => m.IdCurso)
+                .Distinct()
+                .Count();
+
+            var idsCursos = matriculas
+                .Where(m => m.Estado == "Activa")
+                .Select(m => m.IdCurso)
+                .Distinct()
+                .ToList();
+
+            var horarios = await _context.Horarios
+                .AsNoTracking()
+                .Where(h => idsCursos.Contains(h.IdCurso))
+                .ToListAsync();
+
+            var ahora = DateTime.Now;
+
+            model.ClasesProgramadas = horarios.Count(h =>
+                h.Fecha.Date.Add(h.HoraInicio) > ahora);
+
+            model.ClasesFinalizadas = horarios.Count(h =>
+                h.Fecha.Date.Add(h.HoraFin) <= ahora);
+
+            var evaluaciones = await _context.ProgresosAlumno
+                .AsNoTracking()
+                .Where(p => p.IdAlumno == idAlumno)
+                .ToListAsync();
+
+            model.TotalEvaluaciones = evaluaciones.Count;
+
+            model.NivelTecnicoPromedio = evaluaciones.Any()
+                ? Math.Round(evaluaciones.Average(p => p.Promedio), 1)
+                : 0;
+
+            model.Cursos = matriculas
+                .Select(m => new CursoAlumnoResumenViewModel
+                {
+                    NombreCurso = m.Curso.Nombre,
+                    NombreProfesor = m.Curso.Profesor != null
+                        ? $"{m.Curso.Profesor.Nombre} {m.Curso.Profesor.Apellidos}"
+                        : "Sin profesor",
+                    Estado = m.Estado
+                })
+                .ToList();
+
+            return model;
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
+        public async Task<IActionResult> CargarDashboardAlumno()
+        {
+            var model = new DashboardAlumnoViewModel();
+
+            model.Alumnos = (await ObtenerAlumnosDashboardAsync())
+                .Select(a => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+                {
+                    Value = a.Id,
+                    Text = $"{a.Nombre} {a.Apellido}"
+                })
+                .ToList();
+
+            return PartialView(
+                "~/Views/Dashboard/_DashboardUsuarioDashboard.cshtml",
+                model);
+        }
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
+        public async Task<IActionResult> FiltrarDashboardAlumno(string idAlumno)
+        {
+            if (string.IsNullOrWhiteSpace(idAlumno))
+                return BadRequest();
+
+            var alumnoExiste = await _context.Matriculas
+                .AnyAsync(m => m.IdAlumno == idAlumno);
+
+            if (!alumnoExiste)
+                return NotFound();
+
+            var model = await ConstruirDashboardAlumnoAsync(idAlumno);
+
+            model.Alumnos = (await ObtenerAlumnosDashboardAsync())
+                .Select(a => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+                {
+                    Value = a.Id,
+                    Text = $"{a.Nombre} {a.Apellido}"
+                })
+                .ToList();
+
+            return PartialView(
+                "~/Views/Dashboard/_DashboardUsuarioDashboard.cshtml",
+                model);
+        }
+
+
+
+
+        private async Task<DashboardProfesorViewModel> ConstruirDashboardProfesorAsync(int idProfesor)
+        {
+            var profesor = await _context.Profesores
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == idProfesor);
+
+            var model = new DashboardProfesorViewModel
+            {
+                IdProfesorSeleccionado = idProfesor,
+                NombreProfesor = profesor != null
+                    ? $"{profesor.Nombre} {profesor.Apellidos}"
+                    : "Profesor no encontrado"
+            };
+
+            model.Profesores = (await ObtenerProfesoresDashboardAsync())
+    .Select(p => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+    {
+        Value = p.Id.ToString(),
+        Text = $"{p.Nombre} {p.Apellidos}"
+    })
+    .ToList();
+
+            if (profesor == null)
+                return model;
+
+
+            // Contar las evaluaciones técnicas realizadas por el profesor
+            model.TotalEvaluaciones = await _context.ProgresosAlumno
+                .AsNoTracking()
+                .CountAsync(p => p.IdProfesor == profesor.UserId);
+
+
+            var cursos = await _context.Cursos
+                .AsNoTracking()
+                .Where(c => c.IdProfesor == idProfesor)
+                .Select(c => new
+                {
+                    c.IdCurso,
+                    c.Nombre,
+                    c.Activo
+                })
+                .ToListAsync();
+
+            var idsCursos = cursos
+                .Select(c => c.IdCurso)
+                .ToList();
+
+            model.CursosAsignados = cursos.Count;
+
+            model.AlumnosActivos = await _context.Matriculas
+                .AsNoTracking()
+                .Where(m => idsCursos.Contains(m.IdCurso)
+                         && m.Estado == "Activa")
+                .Select(m => m.IdAlumno)
+                .Distinct()
+                .CountAsync();
+
+
+            var horariosProfesor = await _context.Horarios
+                .AsNoTracking()
+                .Where(h => idsCursos.Contains(h.IdCurso))
+                .ToListAsync();
+
+            model.ClasesImpartidas = horariosProfesor.Count(h =>
+                h.Fecha.Date.Add(h.HoraFin) <= DateTime.Now);
+
+
+            model.Cursos = await _context.Cursos
+                .AsNoTracking()
+                .Where(c => c.IdProfesor == idProfesor)
+                .Select(c => new CursoProfesorResumenViewModel
+                {
+                    NombreCurso = c.Nombre,
+                    AlumnosMatriculados = c.Matriculas
+                        .Count(m => m.Estado == "Activa"),
+                    Estado = c.Activo ? "Activo" : "Inactivo"
+                })
+                .ToListAsync();
+
+            return model;
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        [HttpGet]
+        public async Task<IActionResult> CargarDashboardProfesor()
+        {
+            var model = new DashboardProfesorViewModel();
+
+            model.Profesores = (await ObtenerProfesoresDashboardAsync())
+                .Select(p => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+                {
+                    Value = p.Id.ToString(),
+                    Text = $"{p.Nombre} {p.Apellidos}"
+                })
+                .ToList();
+
+            return PartialView(
+                "~/Views/Dashboard/_DashboardProfesorDashboard.cshtml",
+                model);
+        }
+
+
+        [Authorize(Roles = "Usuario")]
+        [HttpGet]
+        public async Task<IActionResult> MiDashboardAlumno()
+        {
+            var idAlumno = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (string.IsNullOrEmpty(idAlumno))
+                return Unauthorized();
+
+            var model = await ConstruirDashboardAlumnoAsync(idAlumno);
+
+            return View(
+                "~/Views/Dashboard/MiDashboardAlumno.cshtml",
+                model
+            );
+        }
+
+
+        [Authorize(Roles = "Profesor")]
+        [HttpGet]
+        public async Task<IActionResult> MiDashboardProfesor()
+        {
+            var userId = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            var profesor = await _context.Profesores
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.UserId == userId);
+
+            if (profesor == null)
+                return NotFound("No se encontró el perfil del profesor.");
+
+            var model = await ConstruirDashboardProfesorAsync(profesor.Id);
+
+            return View(
+                "~/Views/Dashboard/MiDashboardProfesor.cshtml",
+                model
+            );
+        }
+
 
         #endregion
 

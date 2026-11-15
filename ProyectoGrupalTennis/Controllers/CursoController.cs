@@ -39,9 +39,29 @@ namespace ProyectoGrupalTennis.Controllers
             string? nivel,
             string? estado)
         {
+
             await _service.ActualizarCursosFinalizadosAsync();
 
             var cursos = _service.ObtenerTodos();
+
+            var ahora = DateTime.Now;
+
+            var idsCursosVigentes = await _context.Horarios
+                .AsNoTracking()
+                .ToListAsync();
+
+            var idsVigentes = idsCursosVigentes
+                .Where(h => h.Fecha.Date.Add(h.HoraFin) > ahora)
+                .Select(h => h.IdCurso)
+                .Distinct()
+                .ToHashSet();
+
+            cursos = cursos
+                .Where(c =>
+                    idsVigentes.Contains(c.IdCurso) ||
+                    !idsCursosVigentes.Any(h => h.IdCurso == c.IdCurso))
+                .ToList();
+
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {

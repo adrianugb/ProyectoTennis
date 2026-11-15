@@ -112,3 +112,94 @@ window.addEventListener('load', function () {
         aplicarFiltroDashboardAdmin();
     }
 });
+
+
+async function filtrarDashboardProfesor(idProfesor) {
+    if (!idProfesor) return;
+
+    try {
+        const respuesta = await fetch(
+            `/Home/FiltrarDashboardProfesor?idProfesor=${encodeURIComponent(idProfesor)}`
+        );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el profesor.");
+        }
+
+        const html = await respuesta.text();
+
+        document.getElementById("dashboard-profesor-dashboard").innerHTML = html;
+
+        mostrarVista("dashboard-profesor-dashboard");
+
+    } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al cargar el reporte del profesor.");
+    }
+}
+
+
+async function cargarDashboardProfesor() {
+    try {
+        const respuesta = await fetch("/Home/CargarDashboardProfesor");
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el Dashboard del Profesor.");
+        }
+
+        const html = await respuesta.text();
+
+        document.getElementById("dashboard-profesor-dashboard").innerHTML = html;
+
+        mostrarVista("dashboard-profesor-dashboard");
+
+    } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al cargar el Dashboard del Profesor.");
+    }
+}
+
+
+async function cargarDashboardAlumno() {
+    try {
+        const respuesta = await fetch("/Home/CargarDashboardAlumno");
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el Dashboard del Alumno.");
+        }
+
+        const html = await respuesta.text();
+
+        document.getElementById("dashboard-usuario-dashboard").innerHTML = html;
+
+        mostrarVista("dashboard-usuario-dashboard");
+
+    } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al cargar el Dashboard del Alumno.");
+    }
+}
+
+async function filtrarDashboardAlumno(idAlumno) {
+    if (!idAlumno) return;
+
+    try {
+        const respuesta = await fetch(
+            `/Home/FiltrarDashboardAlumno?idAlumno=${encodeURIComponent(idAlumno)}`
+        );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar la información del alumno.");
+        }
+
+        const html = await respuesta.text();
+
+        document.getElementById("dashboard-usuario-dashboard").innerHTML = html;
+
+        mostrarVista("dashboard-usuario-dashboard");
+
+    } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al cargar el reporte del alumno.");
+    }
+}
