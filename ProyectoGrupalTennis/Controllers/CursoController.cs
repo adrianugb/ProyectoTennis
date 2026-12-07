@@ -135,19 +135,27 @@ namespace ProyectoGrupalTennis.Controllers
                 var adminUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
                 if (adminUserId != null && await _calendarService.TieneTokenAsync(adminUserId))
                 {
-                    foreach (var h in horarios)
+                    try
                     {
-                        var eventId = await _calendarService.CrearEventoAsync(
-                            adminUserId,
-                            $"Clase: {vm.Curso.Nombre}",
-                            $"Nivel: {vm.Curso.Nivel}",
-                            h.Fecha, h.HoraInicio, h.HoraFin);
-
-                        if (eventId != null)
+                        foreach (var h in horarios)
                         {
-                            h.GoogleEventId = eventId;
-                            await _context.SaveChangesAsync();
+                            var eventId = await _calendarService.CrearEventoAsync(
+                                adminUserId,
+                                $"Clase: {vm.Curso.Nombre}",
+                                $"Nivel: {vm.Curso.Nivel}",
+                                h.Fecha, h.HoraInicio, h.HoraFin);
+
+                            if (eventId != null)
+                            {
+                                h.GoogleEventId = eventId;
+                                await _context.SaveChangesAsync();
+                            }
                         }
+                    }
+                    catch
+                    {
+                        await _calendarService.EliminarTokenAsync(adminUserId);
+                        TempData["MensajeAviso"] = "Curso creado. La conexión con Google Calendar expiró, volvé a autorizarla desde tu perfil.";
                     }
                 }
 
@@ -159,13 +167,20 @@ namespace ProyectoGrupalTennis.Controllers
 
                     if (profesor?.UserId != null && await _calendarService.TieneTokenAsync(profesor.UserId))
                     {
-                        foreach (var h in horarios)
+                        try
                         {
-                            await _calendarService.CrearEventoAsync(
-                                profesor.UserId,
-                                $"Clase a impartir: {vm.Curso.Nombre}",
-                                $"Nivel: {vm.Curso.Nivel}",
-                                h.Fecha, h.HoraInicio, h.HoraFin);
+                            foreach (var h in horarios)
+                            {
+                                await _calendarService.CrearEventoAsync(
+                                    profesor.UserId,
+                                    $"Clase a impartir: {vm.Curso.Nombre}",
+                                    $"Nivel: {vm.Curso.Nivel}",
+                                    h.Fecha, h.HoraInicio, h.HoraFin);
+                            }
+                        }
+                        catch
+                        {
+                            await _calendarService.EliminarTokenAsync(profesor.UserId);
                         }
                     }
                 }
