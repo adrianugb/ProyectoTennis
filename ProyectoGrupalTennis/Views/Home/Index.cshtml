@@ -89,6 +89,7 @@ var enlaceCorreo = string.IsNullOrWhiteSpace(correoAcademia)
     </div>
 </section>
 
+
 <!-- NUESTRAS CLASES -->
 <section id="clases" class="section-pad section-tint">
     <div class="container">
@@ -96,7 +97,8 @@ var enlaceCorreo = string.IsNullOrWhiteSpace(correoAcademia)
             <span class="section-eyebrow">Modalidades de entrenamiento</span>
             <h2 class="section-title">Nuestras Clases</h2>
             <p class="section-subtitle">
-                Conocé nuestras modalidades de entrenamiento y elegí la que mejor se adapte a vos.
+                Ofrecemos clases para principiantes, intermedios y avanzados,
+                adaptadas a tu nivel, objetivos y disponibilidad.
             </p>
         </div>
 
@@ -104,76 +106,73 @@ var enlaceCorreo = string.IsNullOrWhiteSpace(correoAcademia)
 
             <article class="class-card reveal">
                 <div class="class-card-img">
-                    <img src="~/images/clases-regulares.jpg" alt="Clases Regulares" loading="lazy" />
+                    <img src="~/images/clases-regulares.jpg"
+                         alt="Clases Individuales" loading="lazy" />
                 </div>
                 <div class="class-card-body">
-                    <h3>Clases Regulares</h3>
-                    <p>Clases semanales estructuradas para avanzar desde nivel básico hasta avanzado.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 55 min • Matrícula anual requerida</span>
-                    <a href="/Home/DetalleClaseRegular" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
+                    <h3>Clases Individuales</h3>
+                    <p>
+                        Entrenamiento personalizado según tu nivel y objetivos.
+                        Disponibles como clases esporádicas o paquetes mensuales.
+                    </p>
+                    <span class="class-meta">
+                        <i class="fa fa-clock-o"></i>
+                        55 min • Horarios flexibles
+                    </span>
                 </div>
             </article>
 
             <article class="class-card reveal">
                 <div class="class-card-img">
-                    <img src="~/images/clases-esporadicas.jpg" alt="Clases Esporádicas" loading="lazy" />
+                    <img src="~/images/clases-esporadicas.jpg"
+                         alt="Clases en Pareja o Grupo" loading="lazy" />
                 </div>
                 <div class="class-card-body">
-                    <h3>Clases Esporádicas</h3>
-                    <p>Clases flexibles con reservación previa para entrenar cuando el alumno lo desee.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 55 min • Sin matrícula anual</span>
-                    <a href="/Home/DetalleClaseEsporadica" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
+                    <h3>Clases en Pareja o Grupo</h3>
+                    <p>
+                        Compartí tu entrenamiento con otros jugadores.
+                        Elegí entre clases esporádicas y paquetes mensuales.
+                    </p>
+                    <span class="class-meta">
+                        <i class="fa fa-users"></i>
+                        Tarifas por persona
+                    </span>
                 </div>
             </article>
 
             <article class="class-card reveal">
                 <div class="class-card-img">
-                    <img src="~/images/curso-intensivo.jpg" alt="Curso Intensivo" loading="lazy" />
+                    <img src="~/images/curso-intensivo.jpg"
+                         alt="Entrenamiento Grupal" loading="lazy" />
                 </div>
                 <div class="class-card-body">
-                    <h3>Curso Intensivo</h3>
-                    <p>Paquete de 10 lecciones en un máximo de 2 semanas, según el nivel del alumno.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 10 sesiones • 55 min c/u</span>
-                    <a href="/Home/DetalleCursoIntensivo" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
+                    <h3>Entrenamiento Grupal</h3>
+                    <p>
+                        Sesiones de entrenamiento compartido para desarrollar
+                        habilidades técnicas y mejorar tu rendimiento.
+                    </p>
+                    <span class="class-meta">
+                        <i class="fa fa-clock-o"></i>
+                        Duración según cantidad de jugadores
+                    </span>
                 </div>
             </article>
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/clases-especificas.jpg" alt="Clases Específicas" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Clases Específicas</h3>
-                    <p>Entrenamientos enfocados en reforzar técnicas o mejorar un tema puntual.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 55 min • Horarios a convenir</span>
-                    <a href="/Home/DetalleClaseEspecifica" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
-                </div>
-            </article>
+        </div>
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/clases-domicilio.jpg" alt="Clases a Domicilio" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Clases a Domicilio</h3>
-                    <p>Entrenamiento en la residencia del alumno si cuenta con cancha de tenis.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 55 min • Sin matrícula anual</span>
-                    <a href="/Home/DetalleClaseDomicilio" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
-                </div>
-            </article>
+        <div class="text-center mt-5 reveal">
+            <h3>Encontrá la clase ideal para vos</h3>
+            <p class="section-subtitle">
+                Consultá nuestras tarifas, paquetes y condiciones del servicio.
+                Coordiná tus clases según tu disponibilidad.
+            </p>
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/paquete-empresarial.jpg" alt="Paquete Empresarial" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Paquete Empresarial</h3>
-                    <p>Planes personalizados para empresas interesadas en actividades para sus colaboradores.</p>
-                    <span class="class-meta"><i class="fa fa-clock-o"></i> 55 min • Plan personalizado</span>
-                    <a href="/Home/DetallePaqueteEmpresarial" class="class-link">Ver más información <i class="fa fa-arrow-right"></i></a>
-                </div>
-            </article>
-
+            <a asp-controller="Home"
+               asp-action="Login"
+               class="btn-outline-tenis">
+                Consultar catálogo de tarifas y paquetes
+                <i class="fa fa-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
