@@ -437,19 +437,31 @@ namespace ProyectoGrupalTennis.Controllers
             if (await _calendarService.TieneTokenAsync(userId) &&
                 curso.Horarios != null)
             {
-                foreach (var horario in curso.Horarios)
+                try
                 {
-                    await _calendarService.CrearEventoAsync(
-                        userId,
-                        $"Clase: {curso.Nombre}",
-                        modelo.EsADomicilio
-                            ? $"Nivel: {curso.Nivel} — Modalidad a domicilio — Pago pendiente."
-                            : $"Nivel: {curso.Nivel} — Modalidad en academia — Pago pendiente.",
-                        horario.Fecha,
-                        horario.HoraInicio,
-                        horario.HoraFin);
+                    foreach (var horario in curso.Horarios)
+                    {
+                        await _calendarService.CrearEventoAsync(
+                            userId,
+                            $"Clase: {curso.Nombre}",
+                            modelo.EsADomicilio
+                                ? $"Nivel: {curso.Nivel} — Modalidad a domicilio — Pago pendiente."
+                                : $"Nivel: {curso.Nivel} — Modalidad en academia — Pago pendiente.",
+                            horario.Fecha,
+                            horario.HoraInicio,
+                            horario.HoraFin);
+                    }
+                }
+                catch (Google.Apis.Auth.OAuth2.Responses.TokenResponseException)
+                {
+                    await _calendarService.EliminarTokenAsync(userId);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"ERROR GOOGLE CALENDAR MATRÍCULA: {ex.Message}");
                 }
             }
+
 
             TempData["Success"] =
                 $"Se generó el pago pendiente por ₡{montoTotal:N0}. " +
@@ -992,11 +1004,23 @@ namespace ProyectoGrupalTennis.Controllers
             // ── Google Calendar: eliminar eventos del alumno para este curso ──
             if (await _calendarService.TieneTokenAsync(userId) && matricula.Curso?.Horarios != null)
             {
-                foreach (var h in matricula.Curso.Horarios.Where(h => h.GoogleEventId != null))
+                try
                 {
-                    await _calendarService.EliminarEventoAsync(userId, h.GoogleEventId!);
+                    foreach (var h in matricula.Curso.Horarios.Where(h => h.GoogleEventId != null))
+                    {
+                        await _calendarService.EliminarEventoAsync(userId, h.GoogleEventId!);
+                    }
+                }
+                catch (Google.Apis.Auth.OAuth2.Responses.TokenResponseException)
+                {
+                    await _calendarService.EliminarTokenAsync(userId);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"ERROR GOOGLE CALENDAR CANCELAR: {ex.Message}");
                 }
             }
+
 
             TempData["Success"] = "Matrícula cancelada correctamente.";
             return RedirectToAction(nameof(AgendaPersonal));

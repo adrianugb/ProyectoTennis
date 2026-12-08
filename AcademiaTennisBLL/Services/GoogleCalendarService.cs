@@ -17,8 +17,20 @@ namespace ProyectoGrupalTennis.Services
         private readonly AppDbContext _context;
 
         // Zona horaria de Costa Rica — UTC-6 fijo (no cambia por horario de verano)
-        private static readonly TimeZoneInfo ZonaCR =
-            TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica");
+        private static readonly TimeZoneInfo ZonaCR = ObtenerZonaCR();
+
+        private static TimeZoneInfo ObtenerZonaCR()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Central America Standard Time");
+            }
+        }
+
 
         public GoogleCalendarService(IConfiguration config, AppDbContext context)
         {
@@ -120,9 +132,17 @@ namespace ProyectoGrupalTennis.Services
                 }
             };
 
-            var request = service.Events.Insert(evento, "primary");
-            var resultado = await request.ExecuteAsync();
-            return resultado.Id;
+            try
+            {
+                var request = service.Events.Insert(evento, "primary");
+                var resultado = await request.ExecuteAsync();
+                return resultado.Id;
+            }
+            catch (TokenResponseException)
+            {
+                await EliminarTokenAsync(userId);
+                return null;
+            }
         }
 
         // Actualiza un evento existente
@@ -158,7 +178,14 @@ namespace ProyectoGrupalTennis.Services
                 }
             };
 
-            await service.Events.Update(evento, "primary", googleEventId).ExecuteAsync();
+            try
+            {
+                await service.Events.Update(evento, "primary", googleEventId).ExecuteAsync();
+            }
+            catch (TokenResponseException)
+            {
+                await EliminarTokenAsync(userId);
+            }
         }
 
         // Elimina un evento
@@ -167,8 +194,16 @@ namespace ProyectoGrupalTennis.Services
             var service = await ObtenerServicioAsync(userId);
             if (service == null) return;
 
-            await service.Events.Delete("primary", googleEventId).ExecuteAsync();
+            try
+            {
+                await service.Events.Delete("primary", googleEventId).ExecuteAsync();
+            }
+            catch (TokenResponseException)
+            {
+                await EliminarTokenAsync(userId);
+            }
         }
+
 
         // ── Privados ──────────────────────────────────────────
 
