@@ -66,9 +66,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    let enviando = false;
+
     async function enviarMensaje(textoForzado) {
+        if (enviando) return;
         const texto = (typeof textoForzado === "string" ? textoForzado : input.value || "").trim();
         if (!texto) return;
+
+        enviando = true;
+        input.disabled = true;
+        sendBtn.disabled = true;
 
         agregarBurbuja(texto, "outgoing");
         input.value = "";
@@ -93,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             const data = await resp.json();
-            agregarBurbuja(data.respuesta, "incoming", data.whatsappUrl);
+            agregarBurbuja(data.respuesta || "No recibí respuesta del servidor.", "incoming", data.whatsappUrl);
         } catch (err) {
             quitarTyping(indicador);
             agregarBurbuja(
@@ -101,6 +108,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 "incoming"
             );
             console.error("Error enviando mensaje al chatbot", err);
+        } finally {
+            enviando = false;
+            input.disabled = false;
+            sendBtn.disabled = false;
+            input.focus();
         }
     }
 

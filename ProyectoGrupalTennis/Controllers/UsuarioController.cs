@@ -410,20 +410,28 @@ namespace ProyectoGrupalTennis.Controllers
 
             _context.Pagos.Add(pago);
 
-            await NotificacionHelper.EnviarNotificacionAsync(
-                _context,
-                _emailService,
-                userId,
-                categoria: "Pago",
-                tipo: "Pago pendiente",
-                titulo: "Pago pendiente de matrícula",
-                mensaje:
-                    $"Se generó un pago pendiente de ₡{montoTotal:N0} " +
-                    $"para matricularte en el curso {curso.Nombre}. " +
-                    "Adjunta el comprobante para que el administrador pueda revisarlo."
-            );
+            try
+            {
+                await NotificacionHelper.EnviarNotificacionAsync(
+                    _context,
+                    _emailService,
+                    userId,
+                    categoria: "Pago",
+                    tipo: "Pago pendiente",
+                    titulo: "Pago pendiente de matrícula",
+                    mensaje:
+                        $"Se generó un pago pendiente de ₡{montoTotal:N0} " +
+                        $"para matricularte en el curso {curso.Nombre}. " +
+                        "Adjunta el comprobante para que el administrador pueda revisarlo."
+                );
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"ERROR NOTIFICACIÓN MATRÍCULA: {ex}");
+            }
 
             await _context.SaveChangesAsync();
+
 
             // Google Calendar
             if (await _calendarService.TieneTokenAsync(userId) &&
@@ -520,8 +528,16 @@ namespace ProyectoGrupalTennis.Controllers
             // Actualizar clases que ya finalizaron
 
             // Actualizar clases que ya finalizaron
-            var zonaCostaRica = TimeZoneInfo.FindSystemTimeZoneById(
-                "America/Costa_Rica");
+            TimeZoneInfo zonaCostaRica;
+            try
+            {
+                zonaCostaRica = TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                zonaCostaRica = TimeZoneInfo.FindSystemTimeZoneById("Central America Standard Time");
+            }
+
 
             var ahora = TimeZoneInfo.ConvertTimeFromUtc(
                 DateTime.UtcNow,

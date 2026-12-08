@@ -93,8 +93,11 @@ namespace ProyectoGrupalTennis.Services
             }
 
             // USER-06-002 / ADM-06-002 / ADM-06-003: no se encontró respuesta -> se ofrece WhatsApp y se registra el fallo
+            await RegistrarConsultaAsync(mensaje, null, resuelto: false, idUsuario);
+
             // Obtener configuración actualizada desde MySQL
             var configuracionAcademia = await _context.ConfiguracionesAcademia
+
                 .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Id == 1);
 
@@ -217,10 +220,25 @@ namespace ProyectoGrupalTennis.Services
 
         private static readonly CultureInfo CulturaEspanol = new("es-ES");
 
+        private static DateTime ObtenerAhoraCostaRica()
+        {
+            try
+            {
+                var tz = TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica");
+                return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz);
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                var tz = TimeZoneInfo.FindSystemTimeZoneById("Central America Standard Time");
+                return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz);
+            }
+        }
+
         private async Task<string> ConsultarCanchasLibresHoyAsync(string mensaje)
         {
             var texto = QuitarAcentos(mensaje.ToLowerInvariant());
-            var hoy = DateTime.Today;
+            var hoy = ObtenerAhoraCostaRica().Date;
+
 
             // Filtro por tipo de cancha si el alumno lo menciona (criterio de aceptación 2)
             string? tipoSolicitado = null;
@@ -280,11 +298,13 @@ namespace ProyectoGrupalTennis.Services
                     !r.Cancha.EnMantenimiento);
 
             // Si es hoy, excluir horarios que ya empezaron
-            if (inicioDia == DateTime.Today)
+            var ahoraCr = ObtenerAhoraCostaRica();
+            if (inicioDia == ahoraCr.Date)
             {
-                var horaActual = DateTime.Now.TimeOfDay;
+                var horaActual = ahoraCr.TimeOfDay;
                 query = query.Where(r => r.HoraInicio > horaActual);
             }
+
 
             var reservas = await query
                 .OrderBy(r => r.HoraInicio)

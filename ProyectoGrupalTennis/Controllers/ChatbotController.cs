@@ -33,21 +33,34 @@ namespace ProyectoGrupalTennis.Controllers
 
         // POST: /Chatbot/Preguntar
         [HttpPost]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Preguntar([FromBody] ChatMensajeRequest request)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.Mensaje))
             {
-                return BadRequest();
+                return BadRequest(new { respuesta = "Por favor escribe un mensaje válido." });
             }
 
-            var idUsuario = User?.Identity?.IsAuthenticated == true
-                ? User.FindFirstValue(ClaimTypes.NameIdentifier)
-                : null;
+            try
+            {
+                var idUsuario = User?.Identity?.IsAuthenticated == true
+                    ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+                    : null;
 
-            var respuesta = await _chatbotService.ProcesarMensajeAsync(request.Mensaje, idUsuario);
+                var respuesta = await _chatbotService.ProcesarMensajeAsync(request.Mensaje, idUsuario);
 
-            return Json(respuesta);
+                return Json(respuesta);
+            }
+            catch (Exception)
+            {
+                return Json(new ChatRespuestaViewModel
+                {
+                    Resuelto = false,
+                    Respuesta = "En este momento tengo problemas para consultar la base de datos. Intenta de nuevo en unos segundos."
+                });
+            }
         }
+
 
         #endregion
 

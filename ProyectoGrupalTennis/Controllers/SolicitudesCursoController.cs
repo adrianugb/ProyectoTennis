@@ -225,7 +225,7 @@ namespace ProyectoGrupalTennis.Controllers
             {
                 IdAlumno = idAlumno,
 
-                IdCurso = model.IdCurso,
+                IdCurso = model.IdCurso > 0 ? model.IdCurso : null,
 
                 IdTarifaClase = tarifa!.IdTarifaClase,
 
@@ -1667,7 +1667,7 @@ Notificación automática del sistema
                 "~/Views/Pagos/ConfirmarPagoSolicitud.cshtml",
                 model);
         }
-            [HttpPost]
+        [HttpPost]
         [Authorize(Roles = "Usuario")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerarPagoSolicitud(int id)
@@ -1960,8 +1960,8 @@ Notificación automática del sistema
         [HttpPost]
         [Authorize(Roles = "Usuario")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RechazarPropuesta(int id,string motivo)   
-            {
+        public async Task<IActionResult> RechazarPropuesta(int id, string motivo)
+        {
 
             var idAlumno = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
@@ -2197,10 +2197,10 @@ Notificación automática del sistema
                 CantidadLecciones =
                     solicitudOriginal.CantidadLecciones ?? 1,
 
-                                PrecioEstimado =
+                PrecioEstimado =
                     solicitudOriginal.PrecioSolicitado,
 
-                                Moneda =
+                Moneda =
                     solicitudOriginal.MonedaSolicitada ?? "USD",
                 Disponibilidades =
                     new List<DisponibilidadSolicitudViewModel>
@@ -2390,4 +2390,4 @@ Notificación automática del sistema
     }
 
 
-    }
+}
