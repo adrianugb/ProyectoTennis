@@ -5,295 +5,312 @@
 @inject IConfiguration Configuration
 
 @{
-    ViewData["Title"] = "Inicio";
+	ViewData["Title"] = "Inicio";
 
-    var configAcademia = await DbContext.ConfiguracionesAcademia
-    .AsNoTracking()
-    .FirstOrDefaultAsync(c => c.Id == 1);
+	var configAcademia = await DbContext.ConfiguracionesAcademia
+	.AsNoTracking()
+	.FirstOrDefaultAsync(c => c.Id == 1);
 
-var whatsappAcademia = configAcademia?.WhatsappSolicitudes;
+	var whatsappAcademia = configAcademia?.WhatsappSolicitudes;
 
-if (string.IsNullOrWhiteSpace(whatsappAcademia))
-{
-    whatsappAcademia = Configuration["AcademiaSettings:WhatsappSolicitudes"];
-}
+	if (string.IsNullOrWhiteSpace(whatsappAcademia))
+	{
+		whatsappAcademia = Configuration["AcademiaSettings:WhatsappSolicitudes"];
+	}
 
-var whatsappLimpio = new string(
-    (whatsappAcademia ?? "").Where(char.IsDigit).ToArray());
+	var whatsappLimpio = new string(
+		(whatsappAcademia ?? "").Where(char.IsDigit).ToArray());
 
-var enlaceWhatsapp = string.IsNullOrWhiteSpace(whatsappLimpio)
-    ? "#"
-    : $"https://wa.me/{whatsappLimpio}";
+	var enlaceWhatsapp = string.IsNullOrWhiteSpace(whatsappLimpio)
+		? "#"
+		: $"https://wa.me/{whatsappLimpio}";
 
-var correoAcademia = configAcademia?.CorreoSolicitudes;
+	var correoAcademia = configAcademia?.CorreoSolicitudes;
 
-if (string.IsNullOrWhiteSpace(correoAcademia))
-{
-    correoAcademia = Configuration["AcademiaSettings:CorreoSolicitudes"];
-}
+	if (string.IsNullOrWhiteSpace(correoAcademia))
+	{
+		correoAcademia = Configuration["AcademiaSettings:CorreoSolicitudes"];
+	}
 
-var enlaceCorreo = string.IsNullOrWhiteSpace(correoAcademia)
-    ? "#"
-    : $"mailto:{correoAcademia}";
+	var enlaceCorreo = string.IsNullOrWhiteSpace(correoAcademia)
+		? "#"
+		: $"mailto:{correoAcademia}";
 }
 
 <!-- HERO / SLIDER -->
 <section id="inicio" class="hero-slider">
-    <div class="hero-slide is-active" style="background-image:url('@Url.Content("~/images/slider1.jpg")')">
-        <div class="hero-overlay"></div>
-        <div class="container hero-content">
-            <span class="hero-eyebrow">Academia de Tenis M.M.P.</span>
-            <h1>Conocé nuestras clases</h1>
-            <p>Elegí la clase que más te guste y disfrutá de una experiencia de entrenamiento profesional.</p>
-            <div class="hero-actions">
-                <a href="#clases" class="btn-hero btn-hero-solid smoothScroll">Ver nuestras clases</a>
-            </div>
-        </div>
-    </div>
+	<div class="hero-slide is-active" style="background-image:url('@Url.Content("~/images/slider1.jpg")')">
+		<div class="hero-overlay"></div>
+		<div class="container hero-content">
+			<span class="hero-eyebrow">Academia de Tenis M.M.P.</span>
+			<h1>Conocé nuestras clases</h1>
+			<p>Elegí la clase que más te guste y disfrutá de una experiencia de entrenamiento profesional.</p>
+			<div class="hero-actions">
+				<a href="#clases" class="btn-hero btn-hero-solid smoothScroll">Ver nuestras clases</a>
+			</div>
+		</div>
+	</div>
 
-    <div class="hero-slide" style="background-image:url('@Url.Content("~/images/slider2.jpg")')">
-        <div class="hero-overlay"></div>
-        <div class="container hero-content">
-            <span class="hero-eyebrow">Todo en un solo lugar</span>
-            <h1>Gestioná tu academia de tenis</h1>
-            <p>Clases, reservas, pagos y seguimiento de progreso, todo dentro del sistema.</p>
-            <div class="hero-actions">
-                <a asp-controller="Home" asp-action="Login" class="btn-hero btn-hero-solid">Iniciar sesión</a>
-                <a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-outline">Registrarse</a>
-            </div>
-        </div>
-    </div>
+	<div class="hero-slide" style="background-image:url('@Url.Content("~/images/slider2.jpg")')">
+		<div class="hero-overlay"></div>
+		<div class="container hero-content">
+			<span class="hero-eyebrow">Todo en un solo lugar</span>
+			<h1>Gestioná tu academia de tenis</h1>
+			<p>Clases, reservas, pagos y seguimiento de progreso, todo dentro del sistema.</p>
+			<div class="hero-actions">
+				<a asp-controller="Home" asp-action="Login" class="btn-hero btn-hero-solid">Iniciar sesión</a>
+				<a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-outline">Registrarse</a>
+			</div>
+		</div>
+	</div>
 
-    <div class="hero-slide" style="background-image:url('@Url.Content("~/images/slider3.jpg")')">
-        <div class="hero-overlay"></div>
-        <div class="container hero-content">
-            <span class="hero-eyebrow">Rendimiento y seguimiento</span>
-            <h1>Optimizá tu rendimiento</h1>
-            <p>Profesores y alumnos conectados, con seguimiento del progreso técnico en tiempo real.</p>
-            <div class="hero-actions">
-                <a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-solid">Crear cuenta</a>
-            </div>
-        </div>
-    </div>
+	<div class="hero-slide" style="background-image:url('@Url.Content("~/images/slider3.jpg")')">
+		<div class="hero-overlay"></div>
+		<div class="container hero-content">
+			<span class="hero-eyebrow">Rendimiento y seguimiento</span>
+			<h1>Optimizá tu rendimiento</h1>
+			<p>Profesores y alumnos conectados, con seguimiento del progreso técnico en tiempo real.</p>
+			<div class="hero-actions">
+				<a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-solid">Crear cuenta</a>
+			</div>
+		</div>
+	</div>
 
-    <button class="hero-nav hero-prev" type="button" aria-label="Anterior"><i class="fa fa-chevron-left"></i></button>
-    <button class="hero-nav hero-next" type="button" aria-label="Siguiente"><i class="fa fa-chevron-right"></i></button>
+	<button class="hero-nav hero-prev" type="button" aria-label="Anterior"><i class="fa fa-chevron-left"></i></button>
+	<button class="hero-nav hero-next" type="button" aria-label="Siguiente"><i class="fa fa-chevron-right"></i></button>
 
-    <div class="hero-dots"></div>
+	<div class="hero-dots"></div>
 </section>
 
 <!-- SOBRE NOSOTROS -->
 <section id="nosotros" class="section-pad section-white">
-    <div class="container">
-        @await Html.PartialAsync("~/Views/Shared/_AboutUs.cshtml")
-    </div>
+	<div class="container">
+		@await Html.PartialAsync("~/Views/Shared/_AboutUs.cshtml")
+	</div>
 </section>
 
 
 <!-- NUESTRAS CLASES -->
 <section id="clases" class="section-pad section-tint">
-    <div class="container">
-        <div class="section-heading text-center reveal">
-            <span class="section-eyebrow">Modalidades de entrenamiento</span>
-            <h2 class="section-title">Nuestras Clases</h2>
-            <p class="section-subtitle">
-                Ofrecemos clases para principiantes, intermedios y avanzados,
-                adaptadas a tu nivel, objetivos y disponibilidad.
-            </p>
-        </div>
+	<div class="container">
+		<div class="section-heading text-center reveal">
+			<span class="section-eyebrow">Modalidades de entrenamiento</span>
+			<h2 class="section-title">Nuestras Clases</h2>
+			<p class="section-subtitle">
+				Ofrecemos clases para principiantes, intermedios y avanzados,
+				adaptadas a tu nivel, objetivos y disponibilidad.
+			</p>
+		</div>
 
-        <div class="classes-grid">
+		<div class="classes-grid">
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/clases-regulares.jpg"
-                         alt="Clases Individuales" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Clases Individuales</h3>
-                    <p>
-                        Entrenamiento personalizado según tu nivel y objetivos.
-                        Disponibles como clases esporádicas o paquetes mensuales.
-                    </p>
-                    <span class="class-meta">
-                        <i class="fa fa-clock-o"></i>
-                        55 min • Horarios flexibles
-                    </span>
-                </div>
-            </article>
+			<article class="class-card reveal">
+				<div class="class-card-img">
+					<img src="~/images/clases-regulares.jpg"
+						 alt="Clases Individuales" loading="lazy" />
+				</div>
+				<div class="class-card-body">
+					<h3>Clases Individuales</h3>
+					<p>
+						Entrenamiento personalizado según tu nivel y objetivos.
+						Disponibles como clases esporádicas o paquetes mensuales.
+					</p>
+					<span class="class-meta">
+						<i class="fa fa-clock-o"></i>
+						55 min • Horarios flexibles
+					</span>
+				</div>
+			</article>
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/clases-esporadicas.jpg"
-                         alt="Clases en Pareja o Grupo" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Clases en Pareja o Grupo</h3>
-                    <p>
-                        Compartí tu entrenamiento con otros jugadores.
-                        Elegí entre clases esporádicas y paquetes mensuales.
-                    </p>
-                    <span class="class-meta">
-                        <i class="fa fa-users"></i>
-                        Tarifas por persona
-                    </span>
-                </div>
-            </article>
+			<article class="class-card reveal">
+				<div class="class-card-img">
+					<img src="~/images/clases-esporadicas.jpg"
+						 alt="Clases en Pareja o Grupo" loading="lazy" />
+				</div>
+				<div class="class-card-body">
+					<h3>Clases en Pareja o Grupo</h3>
+					<p>
+						Compartí tu entrenamiento con otros jugadores.
+						Elegí entre clases esporádicas y paquetes mensuales.
+					</p>
+					<span class="class-meta">
+						<i class="fa fa-users"></i>
+						Tarifas por persona
+					</span>
+				</div>
+			</article>
 
-            <article class="class-card reveal">
-                <div class="class-card-img">
-                    <img src="~/images/curso-intensivo.jpg"
-                         alt="Entrenamiento Grupal" loading="lazy" />
-                </div>
-                <div class="class-card-body">
-                    <h3>Entrenamiento Grupal</h3>
-                    <p>
-                        Sesiones de entrenamiento compartido para desarrollar
-                        habilidades técnicas y mejorar tu rendimiento.
-                    </p>
-                    <span class="class-meta">
-                        <i class="fa fa-clock-o"></i>
-                        Duración según cantidad de jugadores
-                    </span>
-                </div>
-            </article>
+			<article class="class-card reveal">
+				<div class="class-card-img">
+					<img src="~/images/curso-intensivo.jpg"
+						 alt="Entrenamiento Grupal" loading="lazy" />
+				</div>
+				<div class="class-card-body">
+					<h3>Entrenamiento Grupal</h3>
+					<p>
+						Sesiones de entrenamiento compartido para desarrollar
+						habilidades técnicas y mejorar tu rendimiento.
+					</p>
+					<span class="class-meta">
+						<i class="fa fa-clock-o"></i>
+						Duración según cantidad de jugadores
+					</span>
+				</div>
+			</article>
 
-        </div>
+		</div>
 
-        <div class="text-center mt-5 reveal">
-            <h3>Encontrá la clase ideal para vos</h3>
-            <p class="section-subtitle">
-                Consultá nuestras tarifas, paquetes y condiciones del servicio.
-                Coordiná tus clases según tu disponibilidad.
-            </p>
+		<div class="text-center mt-5 reveal">
+			<h3>Encontrá la clase ideal para vos</h3>
+			<p class="section-subtitle">
+				Consultá nuestras tarifas, paquetes y condiciones del servicio.
+				Coordiná tus clases según tu disponibilidad.
+			</p>
 
-            <a asp-controller="Home"
-               asp-action="Login"
-               class="btn-outline-tenis">
-                Consultar catálogo de tarifas y paquetes
-                <i class="fa fa-arrow-right"></i>
-            </a>
-        </div>
-    </div>
+			<a asp-controller="Home"
+			   asp-action="Login"
+			   class="btn-outline-tenis">
+				Consultar catálogo de tarifas y paquetes
+				<i class="fa fa-arrow-right"></i>
+			</a>
+		</div>
+	</div>
 </section>
 
 <!-- TESTIMONIOS -->
 <section id="opiniones" class="section-pad section-white">
-    <div class="container">
-        <div class="section-heading text-center reveal">
-            <span class="section-eyebrow">Lo que dicen nuestros alumnos</span>
-            <h2 class="section-title">Testimonios</h2>
-        </div>
+	<div class="container">
+		<div class="section-heading text-center reveal">
+			<span class="section-eyebrow">Lo que dicen nuestros alumnos</span>
+			<h2 class="section-title">Testimonios</h2>
+		</div>
 
-        <div class="reviews-grid">
-            <div class="review-card reveal">
-                <span class="review-stars">★★★★★</span>
-                <p class="review-text">
-                    Las clases me han ayudado muchísimo a mejorar mi técnica.
-                    Los profesores explican muy bien y las lecciones son dinámicas.
-                </p>
-                <div class="review-user">
-                    <strong>María González</strong>
-                    <small>Clases Regulares</small>
-                </div>
-            </div>
+		<div class="reviews-grid">
+			<div class="review-card reveal">
+				<span class="review-stars">★★★★★</span>
+				<p class="review-text">
+					Las clases me han ayudado muchísimo a mejorar mi técnica.
+					Los profesores explican muy bien y las lecciones son dinámicas.
+				</p>
+				<div class="review-user">
+					<strong>María González</strong>
+					<small>Clases Regulares</small>
+				</div>
+			</div>
 
-            <div class="review-card reveal">
-                <span class="review-stars">★★★★★</span>
-                <p class="review-text">
-                    Me encantó la flexibilidad de horarios.
-                    Es ideal si no podés asistir siempre el mismo día.
-                </p>
-                <div class="review-user">
-                    <strong>Carlos Espinoza</strong>
-                    <small>Clases Esporádicas</small>
-                </div>
-            </div>
+			<div class="review-card reveal">
+				<span class="review-stars">★★★★★</span>
+				<p class="review-text">
+					Me encantó la flexibilidad de horarios.
+					Es ideal si no podés asistir siempre el mismo día.
+				</p>
+				<div class="review-user">
+					<strong>Carlos Espinoza</strong>
+					<small>Clases Esporádicas</small>
+				</div>
+			</div>
 
-            <div class="review-card reveal">
-                <span class="review-stars">★★★★★</span>
-                <p class="review-text">
-                    Excelente ambiente y profesores.
-                    Se nota el seguimiento personalizado en cada clase.
-                </p>
-                <div class="review-user">
-                    <strong>Ana López</strong>
-                    <small>Curso Intensivo</small>
-                </div>
-            </div>
-        </div>
+			<div class="review-card reveal">
+				<span class="review-stars">★★★★★</span>
+				<p class="review-text">
+					Excelente ambiente y profesores.
+					Se nota el seguimiento personalizado en cada clase.
+				</p>
+				<div class="review-user">
+					<strong>Ana López</strong>
+					<small>Curso Intensivo</small>
+				</div>
+			</div>
+		</div>
 
-        @*<div class="text-center mt-4 reveal">
+		@*<div class="text-center mt-4 reveal">
             <a asp-controller="Home" asp-action="Campeonatos" class="btn-outline-tenis">
                 <i class="fa fa-trophy"></i> Conocé nuestros campeonatos
             </a>
         </div>*@
-    </div>
+	</div>
 </section>
 
 <!-- CTA: EMPEZAR / CONTACTO -->
 <section id="contacto" class="section-pad section-dark">
-    <div class="container">
-        <div class="section-heading text-center reveal">
-            <h2 class="section-title section-title-light">Empezá tu entrenamiento</h2>
-            <p class="section-subtitle section-subtitle-light">
-                Accedé al sistema o dejanos tu consulta sobre nuestras clases.
-            </p>
-        </div>
+	<div class="container">
+		<div class="section-heading text-center reveal">
+			<h2 class="section-title section-title-light">Empezá tu entrenamiento</h2>
+			<p class="section-subtitle section-subtitle-light">
+				Accedé al sistema o dejanos tu consulta sobre nuestras clases.
+			</p>
+		</div>
 
-        <div class="cta-grid">
-            <div class="cta-card reveal">
-                <h3>Reservar clases</h3>
-                <p>
-                    Iniciá sesión o creá una cuenta para gestionar tus clases,
-                    horarios y seguimiento dentro del sistema.
-                </p>
-                <div class="cta-actions">
-                    <a asp-controller="Home" asp-action="Login" class="btn-hero btn-hero-solid">Iniciar sesión</a>
-                    <a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-outline">Crear cuenta</a>
-                </div>
-            </div>
+		<div class="cta-grid">
+			<div class="cta-card reveal">
+				<div class="cta-card-media">
+					<img src="~/images/slider1.jpg" alt="Canchas Academia de Tenis M.M.P." loading="lazy" />
+					<span class="cta-badge"><i class="fa fa-calendar-check-o"></i> Acceso inmediato</span>
+				</div>
+				<div class="cta-card-body">
+					<h3>Reservar clases</h3>
+					<p>
+						Iniciá sesión o creá una cuenta para gestionar tus clases,
+						reservar canchas y dar seguimiento a tu progreso en tiempo real.
+					</p>
+					<ul class="cta-perks">
+						<li><i class="fa fa-check-circle"></i> Reserva de canchas y clases 24/7</li>
+						<li><i class="fa fa-check-circle"></i> Modalidad presencial o a domicilio</li>
+						<li><i class="fa fa-check-circle"></i> Historial de pagos y avance técnico</li>
+					</ul>
+					<div class="cta-actions">
+						<a asp-controller="Home" asp-action="Login" class="btn-hero btn-hero-solid">Iniciar sesión</a>
+						<a asp-controller="Home" asp-action="Registro" class="btn-hero btn-hero-outline">Crear cuenta</a>
+					</div>
+				</div>
+			</div>
 
-            <div class="contact-card reveal">
-                <h3>Contactanos</h3>
-                <p>Dejanos tu consulta o escribinos directamente.</p>
 
-                <form>
-                    <div class="form-group">
-                        <input type="text" class="form-control" placeholder="Nombre">
-                    </div>
-                    <div class="form-group">
-                        <input type="email" class="form-control" placeholder="Correo electrónico">
-                    </div>
-                    <div class="form-group">
-                        <textarea class="form-control" rows="3" placeholder="Escribí tu mensaje"></textarea>
-                    </div>
-                    <button type="button" class="btn-hero btn-hero-solid btn-block">Enviar consulta</button>
-                </form>
+			<div class="contact-card reveal">
+				<div>
+					<h3>Contactanos</h3>
+					<p>Dejanos tu consulta o escribinos directamente.</p>
 
-                <div class="contact-divider"><span>o contactanos directamente</span></div>
+					<form>
+						<div class="form-group">
+							<input type="text" class="form-control" placeholder="Nombre">
+						</div>
+						<div class="form-group">
+							<input type="email" class="form-control" placeholder="Correo electrónico">
+						</div>
+						<div class="form-group">
+							<textarea class="form-control" rows="3" placeholder="Escribí tu mensaje"></textarea>
+						</div>
+						<button type="button" class="btn-hero btn-hero-solid btn-block">Enviar consulta</button>
+					</form>
+				</div>
 
-                <div class="contact-alt-buttons">
-                    <a href="@enlaceCorreo" class="btn-outline-tenis btn-sm-tenis">
-                        <i class="fa fa-envelope"></i> Correo
-                    </a>
+				<div>
+					<div class="contact-divider"><span>o contactanos directamente</span></div>
 
-                    <a href="@enlaceWhatsapp"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="btn-whatsapp-tenis">
-                        <i class="fab fa-whatsapp"></i> WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+					<div class="contact-alt-buttons">
+						<a href="@enlaceCorreo" class="btn-outline-tenis btn-sm-tenis">
+							<i class="fa fa-envelope"></i> Correo
+						</a>
+
+						<a href="@enlaceWhatsapp"
+						   target="_blank"
+						   rel="noopener noreferrer"
+						   class="btn-whatsapp-tenis">
+							<i class="fab fa-whatsapp"></i> WhatsApp
+						</a>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
 </section>
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/rework-home.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/rework-home.css" asp-append-version="true" />
 }
 
 @section Scripts {
-    <script src="~/js/hero-slider.js"></script>
+	<script src="~/js/hero-slider.js"></script>
 }

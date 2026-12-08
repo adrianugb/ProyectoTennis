@@ -548,42 +548,131 @@
     border-radius: var(--radius-lg);
     padding: 34px;
     box-shadow: var(--shadow-lg);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .cta-card {
-    background: linear-gradient(160deg, rgba(165, 196, 34, .14), rgba(165, 196, 34, .04));
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    background: linear-gradient(165deg, #213526 0%, #19291d 100%);
+    border: 1px solid rgba(165, 196, 34, .28);
+    padding: 0;
+    overflow: hidden;
 }
 
-    .cta-card h3, .contact-card h3 {
-        margin-bottom: 10px;
+
+.cta-card-media {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+}
+
+    .cta-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
-    .cta-card p, .contact-card p {
-        color: var(--gray-500);
-        margin-bottom: 22px;
+    .cta-card-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(22, 36, 26, .15) 0%, #213526 100%);
+    }
+
+.cta-badge {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 2;
+    background: rgba(20, 32, 16, .85);
+    color: var(--primary-color);
+    border: 1px solid rgba(165, 196, 34, .45);
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cta-card-body {
+    padding: 24px 34px 34px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.cta-card h3 {
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.contact-card h3 {
+    margin-bottom: 10px;
+}
+
+.cta-card p {
+    color: #d6e0cf;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.contact-card p {
+    color: var(--gray-500);
+    margin-bottom: 22px;
+}
+
+.cta-perks {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+    .cta-perks li {
+        color: #eef4ea;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .cta-perks i {
+        color: var(--primary-color);
+        font-size: 15px;
     }
 
 .cta-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    flex-wrap: wrap;
+    margin-top: auto;
 }
+
+    .cta-actions .btn-hero {
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 18px;
+        font-size: 14px;
+    }
 
     .cta-actions .btn-hero-solid {
         color: #142010;
     }
 
     .cta-actions .btn-hero-outline {
-        color: var(--ink);
-        border-color: var(--gray-200);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, .45);
     }
 
         .cta-actions .btn-hero-outline:hover {
-            background: var(--gray-100);
-            color: var(--ink);
+            background: rgba(255, 255, 255, .14);
+            border-color: #ffffff;
+            color: #ffffff;
         }
 
 .contact-card .form-control {
@@ -618,11 +707,25 @@
         padding: 0 12px;
     }
 
-.contact-alt-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+.contact-card .btn-block {
+    width: 100%;
+    min-height: 46px;
 }
+
+.contact-alt-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+    .contact-alt-buttons .btn-sm-tenis,
+    .contact-alt-buttons .btn-whatsapp-tenis {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+        padding: 11px 18px;
+        font-size: 14px;
+    }
 
 .btn-whatsapp-tenis {
     display: inline-flex;
@@ -637,6 +740,7 @@
     text-decoration: none;
     transition: all .2s ease;
 }
+
 
     .btn-whatsapp-tenis:hover {
         background: #1ebe5a;
